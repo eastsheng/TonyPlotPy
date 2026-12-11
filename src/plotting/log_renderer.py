@@ -7,7 +7,7 @@ import matplotlib as mpl
 import numpy as np
 from matplotlib.figure import Figure
 
-from .font_presets import AXIS_LABEL_SIZE, AXIS_TICK_SIZE, TITLE_SIZE
+from .font_presets import AXIS_LABEL_SIZE, AXIS_TICK_SIZE, TITLE_SIZE, font_fallback
 from .log_reader import LogData, read_log
 
 
@@ -15,8 +15,8 @@ from .log_reader import LogData, read_log
 COLORS = ("#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b")
 MARKERS = ("o", "s", "^", "D", "v", "P")
 mpl.rcParams.update({
-    "font.family": "sans-serif",
-    "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans", "sans-serif"],
+    "font.family": font_fallback(["Arial", "DejaVu Sans"]),
+    "font.sans-serif": font_fallback(["Arial", "Helvetica", "DejaVu Sans"]),
     "svg.fonttype": "none",
     "pdf.fonttype": 42,
     "ps.fonttype": 42,

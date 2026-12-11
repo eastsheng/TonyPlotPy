@@ -673,7 +673,6 @@ class TonyPlotApp(tk.Tk):
         mirror_entry.bind("<KeyRelease>", self._manual_mirror_coordinate, add="+")
         mirror_entry.bind("<<Paste>>", lambda _event: self.after_idle(self._manual_mirror_coordinate), add="+")
         self._check(view, "显示结构与结线", "overlay", True)
-        self._check(view, "显示结构标注（材料图）", "structure_labels", True)
         self._check(view, "显示坐标网格", "grid", False)
         self._grid_color(view, "坐标网格颜色", "grid_color", "#64748b")
         self._check(view, "显示三角网格", "mesh", False)

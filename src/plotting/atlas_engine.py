@@ -13,7 +13,7 @@ from matplotlib.colors import LinearSegmentedColormap, LogNorm, Normalize, SymLo
 from matplotlib.cm import ScalarMappable
 from matplotlib.ticker import SymmetricalLogLocator
 from .field_catalog import FIELDS as ADDITIONAL_FIELDS, DISPLAY_ORDER as ADDITIONAL_ORDER
-from .font_presets import COLORBAR_LABEL_SIZE, COLORBAR_TICK_SIZE, available_paper_fonts
+from .font_presets import COLORBAR_LABEL_SIZE, COLORBAR_TICK_SIZE, available_paper_fonts, font_fallback
 from .math_labels import math_label
 
 
@@ -504,5 +504,5 @@ def add_colorbar(figure, image, **kwargs):
     axis.label.set_fontsize(COLORBAR_LABEL_SIZE)
     axis.get_offset_text().set_fontsize(COLORBAR_TICK_SIZE)
     for label in [axis.label, axis.get_offset_text(), *axis.get_ticklabels(which="both")]:
-        label.set_fontfamily(family)
+        label.set_fontfamily(font_fallback(family))
     return bar

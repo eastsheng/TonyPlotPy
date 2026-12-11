@@ -12,7 +12,7 @@ from matplotlib.text import Annotation
 from .plotting.figure_edits import (
     add_arrow, apply_line_style, refresh_legend, set_tick_font_family, apply_colorbar_style,
 )
-from .plotting.font_presets import AXIS_TICK_SIZE, COLORBAR_TICK_SIZE, available_paper_fonts
+from .plotting.font_presets import AXIS_TICK_SIZE, COLORBAR_TICK_SIZE, available_paper_fonts, font_fallback
 from .plotting.tick_intervals import interval_locator, parse_interval
 
 
@@ -639,7 +639,7 @@ class FigureEditor:
                 return False
             artist.set_text(value.get())
             artist.set_fontsize(font_size)
-            artist.set_fontfamily(font_family.get())
+            artist.set_fontfamily(font_fallback(font_family.get()))
             artist.set_color(text_color)
             artist.set_fontweight("bold" if bold.get() else "normal")
             self.canvas.draw_idle()
@@ -664,7 +664,7 @@ class FigureEditor:
         def rollback():
             artist.set_text(original["text"])
             artist.set_fontsize(original["size"])
-            artist.set_fontfamily(original["font_family"])
+            artist.set_fontfamily(font_fallback(original["font_family"]))
             artist.set_color(original["color"])
             artist.set_fontweight(original["weight"])
             self.canvas.draw_idle()

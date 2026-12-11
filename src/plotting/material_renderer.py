@@ -6,7 +6,8 @@ from matplotlib import colormaps
 from matplotlib.figure import Figure
 from matplotlib.patches import Patch
 from . import atlas_engine as engine
-from .font_presets import AXIS_LABEL_SIZE, AXIS_TICK_SIZE, TITLE_SIZE
+from .font_presets import AXIS_LABEL_SIZE, AXIS_TICK_SIZE, TITLE_SIZE, font_fallback
+from .math_labels import math_label
 from .structure_overlay import draw_structure_info
 
 
@@ -39,14 +40,14 @@ def apply_material_legend(axis, values):
         color = entry.get("color", item["color"])
         for artist in item["artists"]:
             artist.set_facecolor(color)
-        handles.append(Patch(facecolor=color, edgecolor="#64748b", label=entry.get("label", name)))
+        handles.append(Patch(facecolor=color, edgecolor="#64748b", label=math_label(entry.get("label", name))))
     legend = axis.legend(handles=handles, loc=values.get("location", "lower right"),
                          ncols=values.get("columns", 1), frameon=values.get("frame", False),
-                         prop={"size": values.get("size", 7), "family": values.get("font_family", "Arial"),
+                         prop={"size": values.get("size", 7), "family": font_fallback(values.get("font_family", "Arial")),
                                "weight": "bold" if values.get("bold", False) else "normal"},
                          labelcolor=values.get("color", "#1e293b"))
-    legend.set_title(values.get("title", ""), prop={"size": values.get("title_size", 8),
-                                                    "family": values.get("font_family", "Arial")})
+    legend.set_title(math_label(values.get("title", "")), prop={"size": values.get("title_size", 8),
+                                                    "family": font_fallback(values.get("font_family", "Arial"))})
     legend.get_title().set_color(values.get("color", "#1e293b"))
     legend.set_draggable(True, use_blit=False, update="loc")
     axis._tonyplot_material_legend_style = values.copy()
@@ -88,7 +89,7 @@ def make_material_figure(options, structures, labels):
         axis.set_xlim((y0, y1) if rotated else (x0, x1))
         axis.set_ylim((x0, x1) if rotated else (y1, y0))
         draw_structure_info(axis, structure, rotated=rotated, junctions=options["overlay"],
-                            labels=options.get("structure_labels", True))
+                            labels=False)
         axis.set_xlabel("Depth y (µm)" if rotated else "x (µm)", fontsize=AXIS_LABEL_SIZE)
         axis.set_ylabel("Lateral x (µm)" if rotated else "Depth y (µm)", fontsize=AXIS_LABEL_SIZE)
         visibility = options.get("panel_labels", {}).get((str(options["files"][file_index]), "materials"), {})

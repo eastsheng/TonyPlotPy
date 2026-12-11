@@ -5,6 +5,7 @@ from matplotlib.transforms import Bbox
 from matplotlib.layout_engine import ConstrainedLayoutEngine
 from matplotlib.mathtext import MathTextParser
 from .math_labels import math_label
+from .font_presets import font_fallback
 from .tick_intervals import interval_locator
 
 
@@ -63,7 +64,7 @@ def apply_colorbar_style(axis, values):
                  r"Total current density $J_{total}|$ (A/cm$^2$)"):
         label = r"Total current density $|J_{\mathrm{total}}|$ (A/cm$^{2}$)"
     axis.set_ylabel(label, fontsize=values["label_size"], color=values["color"],
-                    fontfamily=values["font_family"], parse_math=colorbar_label_uses_math(label))
+                    fontfamily=font_fallback(values["font_family"]), parse_math=colorbar_label_uses_math(label))
     bar = axis._colorbar
     bar.locator = interval_locator(axis.yaxis, values.get("tick_interval"), bar.locator)
     bar.update_ticks()
@@ -80,7 +81,7 @@ def add_arrow(figure, values: dict, index: int):
     arrow = axis.annotate(
         values["text"], xy=values["xy"], xytext=values["xytext"],
         color=values["color"], fontsize=values["size"],
-        fontfamily=values.get("font_family", "sans-serif"),
+        fontfamily=font_fallback(values.get("font_family", "sans-serif")),
         arrowprops={"arrowstyle": "->", "color": values["color"],
                     "linewidth": values.get("linewidth", 1.2)},
         annotation_clip=False,
@@ -91,7 +92,7 @@ def add_arrow(figure, values: dict, index: int):
 
 def set_tick_font_family(axis, family: str) -> None:
     for label in (*axis.get_xticklabels(), *axis.get_yticklabels()):
-        label.set_fontfamily(family)
+        label.set_fontfamily(font_fallback(family))
 
 
 def apply_line_style(line, values: dict) -> None:
@@ -103,7 +104,7 @@ def apply_line_style(line, values: dict) -> None:
     line.set_markeredgecolor(values["color"])
     line.set_markevery(1 if values["linestyle"] == "None"
                        else getattr(line, "_tonyplot_base_markevery", None))
-    line.set_label(values["label"])
+    line.set_label(math_label(values["label"]))
     line._tonyplot_legend_size = values["legend_size"]
     line._tonyplot_legend_font_family = values.get("legend_font_family", "Arial")
 
@@ -114,10 +115,10 @@ def refresh_legend(axis) -> None:
         return
     title = getattr(axis, "_tonyplot_legend_title", "")
     legend = axis.legend(handles=lines, **axis._tonyplot_legend_kwargs)
-    legend.set_title(title)
+    legend.set_title(math_label(title))
     for text, line in zip(legend.get_texts(), lines):
         text.set_fontsize(getattr(line, "_tonyplot_legend_size", 7.5))
-        text.set_fontfamily(getattr(line, "_tonyplot_legend_font_family", "Arial"))
+        text.set_fontfamily(font_fallback(getattr(line, "_tonyplot_legend_font_family", "Arial")))
 
 
 def edited_axis(figure, index, values):
@@ -158,7 +159,7 @@ def apply_edits(figure, edits: dict) -> None:
             if "color" in values:
                 artist.set_color(values["color"])
             if "font_family" in values:
-                artist.set_fontfamily(values["font_family"])
+                artist.set_fontfamily(font_fallback(values["font_family"]))
             if "weight" in values:
                 artist.set_fontweight(values["weight"])
     for index_text, values in edits.get("axes", {}).items():
