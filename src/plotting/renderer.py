@@ -428,6 +428,8 @@ def make_figure(options: dict, cache: dict, *, prepared=None, sequence_norms=Non
             spine.set_linewidth(0.7)
         if cuts:
             mark_breaks(ax, pane_row, pane_col, pane_rows, pane_cols, xstyle, ystyle)
+    all_panel_axes = tuple(tuple(panes) for group in colorbar_groups.values()
+                           for panes in group["panels"].values())
     for quantity, group in colorbar_groups.items():
         panel_rows = {index // columns
                       for index, (_file_index, q) in enumerate(panels)
@@ -439,20 +441,20 @@ def make_figure(options: dict, cache: dict, *, prepared=None, sequence_norms=Non
             label=(r"Current density $J$ (A/cm$^{2}$)" if quantity == "shared_current"
                    else quantity_label(quantity)), shrink=shrink, pad=0.025,
         )
-        if quantity == "shared_current":
-            base_locator = colorbar.ax.get_axes_locator()
+        base_locator = colorbar.ax.get_axes_locator()
 
-            def compact_locator(axis, canvas_renderer, base=base_locator, panel_axes=tuple(group["panels"].values())):
-                box = base(axis, canvas_renderer)
-                height = min(max(parent.get_position().y1 for parent in panes)
-                             - min(parent.get_position().y0 for parent in panes)
-                             for panes in panel_axes) * 0.78
-                figure_width, figure_height = axis.figure.get_size_inches()
-                width = height * figure_height / figure_width / 20
-                return Bbox.from_bounds(box.x0 + (box.width - width) / 2,
-                                        box.y0 + (box.height - height) / 2, width, height)
+        def compact_locator(axis, canvas_renderer, base=base_locator, panel_axes=all_panel_axes):
+            box = base(axis, canvas_renderer)
+            height = min(max(parent.get_position().y1 for parent in panes)
+                         - min(parent.get_position().y0 for parent in panes)
+                         for panes in panel_axes) * 0.78
+            figure_width, figure_height = axis.figure.get_size_inches()
+            width = height * figure_height / figure_width / 20
+            return Bbox.from_bounds(box.x0 + (box.width - width) / 2,
+                                    box.y0 + (box.height - height) / 2, width, height)
 
-            colorbar.ax.set_axes_locator(compact_locator)
+        colorbar.ax.set_box_aspect(None)
+        colorbar.ax.set_axes_locator(compact_locator)
         colorbar.ax._tonyplot_colorbar_key = quantity
         colorbar.ax._tonyplot_axis_key = ("colorbar", quantity)
         colorbar.outline.set_edgecolor("#b8cbd8")
