@@ -54,7 +54,7 @@ def apply_material_legend(axis, values):
 
 
 def make_material_figure(options, structures, labels):
-    from .renderer import panel_layout
+    from .renderer import panel_layout, figure_dimensions, cloud_layout
     options = {**options, "quantities": ["materials"]}
     panels, columns = panel_layout(options)
     if columns < 1:
@@ -63,7 +63,7 @@ def make_material_figure(options, structures, labels):
     if width <= 0 or height <= 0:
         raise ValueError("图尺寸必须大于 0")
     rows = math.ceil(len(panels) / columns)
-    figure = Figure(figsize=(width * columns, height * rows), constrained_layout=True)
+    figure = Figure(figsize=figure_dimensions(options, rows, columns), layout=cloud_layout(options))
     figure._tonyplot_export_size = tuple(figure.get_size_inches())
     axes = figure.subplots(rows, columns, squeeze=False)
     rotated = options["orientation"].startswith("横向")
@@ -93,8 +93,8 @@ def make_material_figure(options, structures, labels):
         axis.set_xlabel("Depth y (µm)" if rotated else "x (µm)", fontsize=AXIS_LABEL_SIZE)
         axis.set_ylabel("Lateral x (µm)" if rotated else "Depth y (µm)", fontsize=AXIS_LABEL_SIZE)
         visibility = options.get("panel_labels", {}).get((str(options["files"][file_index]), "materials"), {})
-        axis.xaxis.label.set_visible(visibility.get("x", True))
-        axis.yaxis.label.set_visible(visibility.get("y", True))
+        axis.xaxis.label.set_visible(options.get("show_x_label", True) and visibility.get("x", True))
+        axis.yaxis.label.set_visible(options.get("show_y_label", True) and visibility.get("y", True))
         axis.set_title(labels[file_index], fontsize=TITLE_SIZE, color="#183b56", pad=7)
         axis.tick_params(direction="in", labelsize=AXIS_TICK_SIZE, colors="black")
         axis.grid(False)

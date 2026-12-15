@@ -71,16 +71,16 @@ FIELD_CODES = {
 
 FIELD_LABELS_BY_CODE = {
     115: "Net doping concentration",
-    211: "Electron current density |J|",
+    211: "Electron current density J",
     220: "Electron current density X component",
     224: "Electron current density Y component",
-    210: "Hole current density |J|",
+    210: "Hole current density J",
     221: "Hole current density X component",
     225: "Hole current density Y component",
-    108: "Conduction current density |J|",
+    108: "Conduction current density J",
     524: "Conduction current density X component",
     525: "Conduction current density Y component",
-    215: "Total current density |J|",
+    215: "Total current density J",
     222: "Total current density X component",
     226: "Total current density Y component",
     124: "Lattice temperature",
@@ -88,16 +88,16 @@ FIELD_LABELS_BY_CODE = {
 
 FIELD_UI_LABELS_BY_CODE = {
     115: "净掺杂浓度",
-    211: "电子电流密度 · 幅值 |J|",
+    211: "电子电流密度 · 幅值 J",
     220: "电子电流密度 · X 分量",
     224: "电子电流密度 · Y 分量",
-    210: "空穴电流密度 · 幅值 |J|",
+    210: "空穴电流密度 · 幅值 J",
     221: "空穴电流密度 · X 分量",
     225: "空穴电流密度 · Y 分量",
-    108: "传导电流密度 · 幅值 |J|",
+    108: "传导电流密度 · 幅值 J",
     524: "传导电流密度 · X 分量",
     525: "传导电流密度 · Y 分量",
-    215: "总电流密度 · 幅值 |J|",
+    215: "总电流密度 · 幅值 J",
     222: "总电流密度 · X 分量",
     226: "总电流密度 · Y 分量",
     124: "晶格温度",
@@ -112,9 +112,9 @@ FIELD_UI_LABELS_BY_CODE.update({code: chinese for code, (chinese, _name, _unit)
 FIELD_DISPLAY_ORDER = (115, *ADDITIONAL_ORDER, *FIELD_DISPLAY_ORDER[1:])
 
 LABELS = {
-    "electron": r"Electron current density $|J_e|$ (A/cm$^2$)",
-    "hole": r"Hole current density $|J_h|$ (A/cm$^2$)",
-    "total": r"Total current density $|J_{\mathrm{total}}|$ (A/cm$^{2}$)",
+    "electron": r"Electron current density $J_e$ (A/cm$^2$)",
+    "hole": r"Hole current density $J_h$ (A/cm$^2$)",
+    "total": r"Total current density $J_{\mathrm{total}}$ (A/cm$^{2}$)",
     "temperature": "Lattice temperature (K)",
 }
 

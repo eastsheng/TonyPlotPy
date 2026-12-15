@@ -60,9 +60,9 @@ def apply_colorbar_style(axis, values):
     axis.set_aspect("auto")
     axis.set_axes_locator(ColorbarLocator(base, values.copy()))
     label = math_label(" ".join(values["label"].splitlines()))
-    if label in (r"Total current density $|J_{total}|$ (A/cm$^2$)",
+    if label in (r"Total current density $J_{total}$ (A/cm$^2$)",
                  r"Total current density $J_{total}|$ (A/cm$^2$)"):
-        label = r"Total current density $|J_{\mathrm{total}}|$ (A/cm$^{2}$)"
+        label = r"Total current density $J_{\mathrm{total}}$ (A/cm$^{2}$)"
     axis.set_ylabel(label, fontsize=values["label_size"], color=values["color"],
                     fontfamily=font_fallback(values["font_family"]), parse_math=colorbar_label_uses_math(label))
     bar = axis._colorbar

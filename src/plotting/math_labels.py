@@ -7,6 +7,7 @@ SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑ�
 
 
 def math_label(text):
+    text = re.sub(r"\|(J[^|$\n]*)\|", r"\1", text)
     # Accept pasted Python raw-string notation in text-entry fields.
     raw = re.fullmatch(r"r(['\"])(.*)\1", text, re.DOTALL)
     if raw:

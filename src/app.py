@@ -679,6 +679,10 @@ class TonyPlotApp(tk.Tk):
         self._grid_color(view, "三角网格颜色", "mesh_color", "#334155")
         self._check(view, "显示物理量标题", "show_quantity_title", False)
         ttk.Button(view, text="子图轴标签…", command=self.open_panel_labels).pack(anchor="w", pady=4)
+        self._check(view, "显示 X 轴标签", "show_x_label", True)
+        self._check(view, "显示 Y 轴标签", "show_y_label", True)
+        self._entry(view, "横向间距 (mm，空=自动)", "subplot_gap_x", "")
+        self._entry(view, "纵向间距 (mm，空=自动)", "subplot_gap_y", "")
         self._entry(view, "x 最小值（空=自动）", "x0", "")
         self._entry(view, "x 最大值（空=自动）", "x1", "")
         self._entry(view, "深度最小值（空=自动）", "y0", "")
@@ -714,8 +718,10 @@ class TonyPlotApp(tk.Tk):
         self._entry(colors, "轮廓线数", "guide_lines", 16)
 
         output = self._section(controls, "输出")
-        self._entry(output, "每列宽度 (英寸)", "panel_width", 100 / 25.4)
-        self._entry(output, "每行高度 (英寸)", "panel_height", 80 / 25.4)
+        self._entry(output, "宽度 (mm)", "str_width_mm", 300)
+        self._entry(output, "高度 (mm)", "str_height_mm", 160)
+        self.var("panel_width", 100 / 25.4)
+        self.var("panel_height", 80 / 25.4)
         self._entry(output, "导出 DPI", "dpi", self.preferences["dpi"])
         self.status = LocalizedStringVar(self, value="选择 .str 文件后生成预览")
         status_row = ttk.Frame(right)
@@ -1828,6 +1834,8 @@ class TonyPlotApp(tk.Tk):
                 options.update(files=[path], quantities=[field], materials_only=False,
                                layout=renderer.STACKED, panel_width=4.4, panel_height=3.6,
                                field_preview=(dialog, finished))
+                options.pop("str_width_mm", None)
+                options.pop("str_height_mm", None)
                 options["field_settings"][field] = data
             if animation:
                 if len(options["files"]) < 2:

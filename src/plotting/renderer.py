@@ -27,6 +27,27 @@ PANEL_LAYOUTS = (SIDE_BY_SIDE, STACKED, FILES_AS_ROWS, FILES_AS_COLUMNS)
 MIRROR_MODES = ("自动识别", "左边界", "右边界", "手动坐标")
 
 
+def figure_dimensions(options, rows, columns):
+    if "str_width_mm" in options:
+        width, height = float(options["str_width_mm"]) / 25.4, float(options["str_height_mm"]) / 25.4
+    else:
+        width, height = float(options["panel_width"]) * columns, float(options["panel_height"]) * rows
+    if not all(math.isfinite(value) and value > 0 for value in (width, height)):
+        raise ValueError("图尺寸必须大于 0")
+    return width, height
+
+
+def cloud_layout(options):
+    pads = {}
+    for key, pad in (("subplot_gap_x", "w_pad"), ("subplot_gap_y", "h_pad")):
+        value = optional_float(options.get(key, ""))
+        if value is not None:
+            if not math.isfinite(value) or value < 0:
+                raise ValueError("子图间距必须为非负有限数值。")
+            pads[pad] = value / 25.4 / 2
+    return CloudLayoutEngine(wspace=0, hspace=0, **pads)
+
+
 def quantity_label(quantity: str) -> str:
     if quantity in DOPING_FIELDS:
         return (r"Absolute net doping (cm$^{-3}$)" if quantity == "absolute_net_doping"
@@ -228,7 +249,7 @@ def make_figure(options: dict, cache: dict, *, prepared=None, sequence_norms=Non
     if width <= 0 or height <= 0:
         raise ValueError("图尺寸必须大于 0")
 
-    figure = Figure(figsize=(width * columns, height * rows), layout=CloudLayoutEngine())
+    figure = Figure(figsize=figure_dimensions(options, rows, columns), layout=cloud_layout(options))
     figure._tonyplot_structures = dict(zip(map(str, files), structures))
     figure._tonyplot_rotated = rotated = options["orientation"].startswith("横向")
     figure._tonyplot_export_size = tuple(figure.get_size_inches())
@@ -388,8 +409,10 @@ def make_figure(options: dict, cache: dict, *, prepared=None, sequence_norms=Non
         if flows:
             draw_flow(ax, flows[file_index], pane_xlim, pane_ylim, options.get("flow_density", "标准"), arrow_length,
                       legend=pane_row == 0 and pane_col == pane_cols - 1)
-        ax.xaxis.label.set_visible(visibility.get("x", True) and pane_row == pane_rows - 1 and pane_col == 0)
-        ax.yaxis.label.set_visible(visibility.get("y", True) and pane_row == 0 and pane_col == 0)
+        ax.xaxis.label.set_visible(options.get("show_x_label", True) and visibility.get("x", True)
+                                   and pane_row == pane_rows - 1 and pane_col == 0)
+        ax.yaxis.label.set_visible(options.get("show_y_label", True) and visibility.get("y", True)
+                                   and pane_row == 0 and pane_col == 0)
         panel_title = labels[file_index]
         if options.get("show_quantity_title", False):
             panel_title += f"\n{quantity_label(quantity)}"
@@ -413,7 +436,7 @@ def make_figure(options: dict, cache: dict, *, prepared=None, sequence_norms=Non
         shrink = 0.78 / row_span if quantity == "shared_current" else 0.78
         colorbar = engine.add_colorbar(
             figure, group["image"], ax=group["axes"],
-            label=(r"Current density $|J|$ (A/cm$^{2}$)" if quantity == "shared_current"
+            label=(r"Current density $J$ (A/cm$^{2}$)" if quantity == "shared_current"
                    else quantity_label(quantity)), shrink=shrink, pad=0.025,
         )
         if quantity == "shared_current":
