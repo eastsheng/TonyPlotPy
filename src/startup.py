@@ -1,5 +1,4 @@
 """Show a responsive startup window before importing the plotting stack."""
-import importlib
 from pathlib import Path
 import queue
 import threading
@@ -37,14 +36,16 @@ def launch():
 
     def load():
         try:
-            for module, chinese, translated in (
-                ("numpy", "正在加载数据处理组件…", "Loading data components…"),
-                ("matplotlib", "正在加载绘图组件…", "Loading plotting components…"),
-                ("src.app", "正在初始化字体和界面组件…", "Initializing fonts and interface…"),
-            ):
-                events.put(("status", translated if english else chinese))
-                imported = importlib.import_module(module)
-            events.put(("ready", imported.TonyPlotApp))
+            events.put(("status", "Loading data components…" if english else "正在加载数据处理组件…"))
+            import numpy
+
+            events.put(("status", "Loading plotting components…" if english else "正在加载绘图组件…"))
+            import matplotlib
+
+            events.put(("status", "Initializing fonts and interface…" if english else "正在初始化字体和界面组件…"))
+            from .app import TonyPlotApp
+
+            events.put(("ready", TonyPlotApp))
         except Exception as exc:
             events.put(("error", str(exc)))
 
