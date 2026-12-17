@@ -1,6 +1,6 @@
 """Start the TonyPlotPy desktop application."""
-from src.app import TonyPlotApp
+from src.startup import launch
 
 
 if __name__ == "__main__":
-    TonyPlotApp().mainloop()
+    launch()
